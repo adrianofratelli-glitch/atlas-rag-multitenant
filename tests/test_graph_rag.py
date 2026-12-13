@@ -363,7 +363,10 @@ class TestAgentGraphEngine(unittest.TestCase):
     def test_graph_context_has_facts_and_chunks(self):
         db = mock.MagicMock()
         db.__getitem__.return_value.aggregate.return_value = _rows()
-        with mock.patch.object(self.agent, "get_client", return_value={self.agent.DB_NAME: db}):
+        from backend import documents
+        # denied_sources reads Mongo through db.get_client; without the mock the test needed a local mongod.
+        with mock.patch.object(self.agent, "get_client", return_value={self.agent.DB_NAME: db}), \
+             mock.patch.object(documents, "denied_sources", return_value=[]):
             context, sources, stats = self.agent.retrieve_context("quem conduz AG56?", engine="graph")
         self.assertIn("RELAÇÕES DO GRAFO", context)
         self.assertIn("TRECHOS DOS DOCUMENTOS", context)
