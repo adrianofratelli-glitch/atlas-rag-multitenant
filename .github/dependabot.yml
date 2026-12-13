@@ -14,6 +14,52 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "aiohttp"  # teto declarado no manifesto
+        versions: [">=4"]
+      - dependency-name: "beautifulsoup4"  # teto declarado no manifesto
+        versions: [">=5"]
+      - dependency-name: "docx2txt"  # teto declarado no manifesto
+        versions: [">=1"]
+      - dependency-name: "fastapi"  # teto declarado no manifesto
+        versions: [">=0.145"]
+      - dependency-name: "langchain-anthropic"  # teto declarado no manifesto
+        versions: [">=2"]
+      - dependency-name: "langchain-community"  # teto declarado no manifesto
+        versions: [">=0.5"]
+      - dependency-name: "langchain-core"  # teto declarado no manifesto
+        versions: [">=2"]
+      - dependency-name: "langchain-text-splitters"  # teto declarado no manifesto
+        versions: [">=2"]
+      - dependency-name: "langgraph"  # teto declarado no manifesto
+        versions: [">=2"]
+      - dependency-name: "langgraph-checkpoint-mongodb"  # teto declarado no manifesto
+        versions: [">=1"]
+      - dependency-name: "langgraph-sdk"  # teto declarado no manifesto
+        versions: [">=0.5"]
+      - dependency-name: "multidict"  # teto declarado no manifesto
+        versions: [">=7"]
+      - dependency-name: "networkx"  # teto declarado no manifesto
+        versions: [">=4"]
+      - dependency-name: "openinference-instrumentation-anthropic"  # teto declarado no manifesto
+        versions: [">=3"]
+      - dependency-name: "openpyxl"  # teto declarado no manifesto
+        versions: [">=4"]
+      - dependency-name: "pymongo"  # teto declarado no manifesto
+        versions: [">=5"]
+      - dependency-name: "pypdf"  # teto declarado no manifesto
+        versions: [">=7"]
+      - dependency-name: "python-dotenv"  # teto declarado no manifesto
+        versions: [">=2"]
+      - dependency-name: "python-multipart"  # teto declarado no manifesto
+        versions: [">=0.1"]
+      - dependency-name: "python-pptx"  # teto declarado no manifesto
+        versions: [">=2"]
+      - dependency-name: "urllib3"  # teto declarado no manifesto
+        versions: [">=3"]
+      - dependency-name: "uvicorn"  # teto declarado no manifesto
+        versions: [">=0.55"]
+      - dependency-name: "voyageai"  # teto declarado no manifesto
+        versions: [">=0.3"]
   - package-ecosystem: npm
     directory: "/frontend"
     versioning-strategy: increase-if-necessary
