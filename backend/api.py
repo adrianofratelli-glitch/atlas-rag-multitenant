@@ -241,7 +241,7 @@ VECTOR_INDEX = "vector_index"
 
 # Strip a leading emoji from configured question/follow-up strings
 _EMOJI_RE = re.compile(
-    r"^[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF️‍←-⇿⬀-⯿]+\s*"
+    r"^[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF\ufe0f\u200d←-⇿⬀-⯿]+\s*"
 )
 
 

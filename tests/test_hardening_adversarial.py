@@ -167,7 +167,7 @@ class UploadAdversarial(unittest.TestCase):
         col.delete_many.assert_not_called()
 
     def test_path_traversal_and_hostile_names(self):
-        for name in ("../../etc/passwd.md", "..\\..\\x.md", "a/b/../c.pdf", "‮rtl.md", "x​.md"):
+        for name in ("../../etc/passwd.md", "..\\..\\x.md", "a/b/../c.pdf", "\u202ertl.md", "x\u200b.md"):
             with self.subTest(name=name):
                 try:
                     slug = documents.safe_source_name(name)
