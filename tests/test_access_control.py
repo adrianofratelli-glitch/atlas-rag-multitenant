@@ -304,7 +304,9 @@ class SessionAndHistoryTests(unittest.TestCase):
         from backend.ingest import AlreadyIndexedError
 
         documents._jobs["jx"] = {"job_id": "jx", "status": "queued"}
-        with mock.patch.object(documents, "ingest", side_effect=AlreadyIndexedError("doc", 7)):
+        # _source_writable reads Mongo; without the mock the test needed a local mongod.
+        with mock.patch.object(documents, "_source_writable", return_value=True), \
+             mock.patch.object(documents, "ingest", side_effect=AlreadyIndexedError("doc", 7)):
             documents._run_job("jx", "/tmp/x.md", "doc", "publico", False)
         err = documents.get_job("jx")["error"]
         documents._jobs.pop("jx", None)
