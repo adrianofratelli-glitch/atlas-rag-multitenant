@@ -278,7 +278,8 @@ class UploadReadiness(unittest.TestCase):
 
         documents._jobs["j1"] = {"job_id": "j1", "status": "queued", "phase": "queued", "path": "/nao/existe"}
         try:
-            with mock.patch.object(documents, "ingest", return_value={"chunks": 1, "expires_at": None}), \
+            with mock.patch.object(documents, "_source_writable", return_value=True), \
+                 mock.patch.object(documents, "ingest", return_value={"chunks": 1, "expires_at": None}), \
                  mock.patch.object(documents, "wait_until_searchable", side_effect=fake_wait):
                 documents._run_job("j1", "/nao/existe", "safira", "publico", True)
             self.assertEqual(seen[0]["status"], "running")
@@ -291,7 +292,8 @@ class UploadReadiness(unittest.TestCase):
     def test_job_timeout_is_flagged_not_ready(self):
         documents._jobs["j2"] = {"job_id": "j2", "status": "queued", "phase": "queued", "path": "/nao/existe"}
         try:
-            with mock.patch.object(documents, "ingest", return_value={"chunks": 1, "expires_at": None}), \
+            with mock.patch.object(documents, "_source_writable", return_value=True), \
+                 mock.patch.object(documents, "ingest", return_value={"chunks": 1, "expires_at": None}), \
                  mock.patch.object(documents, "wait_until_searchable", return_value=False):
                 documents._run_job("j2", "/nao/existe", "safira", "publico", True)
             final = documents.get_job("j2")
