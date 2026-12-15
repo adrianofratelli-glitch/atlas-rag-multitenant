@@ -318,7 +318,7 @@ Set the tenant values in `.env`, put the document in `data/`, customize `client_
 
 ```
 backend/              server and agent code (importable package: `uvicorn backend.api:app`)
-  api.py                FastAPI app (config / status / chat SSE / metrics)
+  api/                  FastAPI app package (config / status / chat SSE / metrics; one module per area)
   documents.py          document library: upload, ingestion jobs, upload removal
   agent.py              retrieval entry point: classic path (RRF + rerank) or the native one
   native_retrieval.py   MongoDB 9 pipeline: $rankFusion + $rerank, autoEmbed, scoreDetails parsing

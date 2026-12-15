@@ -12,7 +12,7 @@ class HealthCache(unittest.TestCase):
         api._status_cache.update(ts=0, online=False, chunks=None)
 
     def test_chamadas_seguidas_reaproveitam_o_ping(self):
-        with patch.object(api, "_ping_atlas", return_value=(True, 7)) as ping:
+        with patch.object(api.estado, "_ping_atlas", return_value=(True, 7)) as ping:
             c = TestClient(api.app)
             for _ in range(5):
                 r = c.get("/api/health")
@@ -21,7 +21,7 @@ class HealthCache(unittest.TestCase):
             self.assertEqual(ping.call_count, 1)
 
     def test_queda_do_mongo_vira_503_depois_do_cache(self):
-        with patch.object(api, "_ping_atlas", return_value=(False, None)):
+        with patch.object(api.estado, "_ping_atlas", return_value=(False, None)):
             r = TestClient(api.app).get("/api/health")
             self.assertEqual(r.status_code, 503)
             self.assertEqual(r.json()["status"], "degraded")

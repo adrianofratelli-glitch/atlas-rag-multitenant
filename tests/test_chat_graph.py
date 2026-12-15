@@ -53,8 +53,8 @@ class ChatStreamTests(unittest.TestCase):
                     saved["thread_id"] = thread_id
                     saved["messages"] = messages
 
-                with patch.object(api, "_get_llm", return_value=fake_llm), \\
-                     patch.object(api, "_save_conversation", fake_save), \\
+                with patch.object(api.chat, "_get_llm", return_value=fake_llm), \\
+                     patch.object(api.conversas, "_save_conversation", fake_save), \\
                      patch("backend.rag_graph.retrieve_context", fake_retrieve), \\
                      patch("backend.rag_graph.insufficient_evidence", return_value=False):
                     client = TestClient(api.app)
@@ -85,7 +85,7 @@ class ChatStreamTests(unittest.TestCase):
                     return "", [], {"mode": "hybrid"}
 
                 fake_llm = MagicMock()
-                with patch.object(api, "_get_llm", return_value=fake_llm), \\
+                with patch.object(api.chat, "_get_llm", return_value=fake_llm), \\
                      patch("backend.rag_graph.retrieve_context", fake_retrieve), \\
                      patch("backend.rag_graph.insufficient_evidence", return_value=True):
                     client = TestClient(api.app)

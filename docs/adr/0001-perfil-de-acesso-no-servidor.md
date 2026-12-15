@@ -1,7 +1,7 @@
 # ADR 0001 — Perfil de acesso decidido no servidor (token assinado)
 
 - Status: aceito (2026-11-12); emenda de 2026-11-13 (restrito sem senha na demo)
-- Contexto do código: `backend/auth.py`, `backend/api.py`, `backend/graph_retrieval.py`, `backend/documents.py`
+- Contexto do código: `backend/auth.py`, `backend/api/`, `backend/graph_retrieval.py`, `backend/documents.py`
 
 ## Contexto
 

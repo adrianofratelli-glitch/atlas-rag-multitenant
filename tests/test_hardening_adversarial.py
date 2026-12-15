@@ -133,7 +133,7 @@ class OutlineCacheAdversarial(unittest.TestCase):
                 return [{"_id": {"source": "s", "page": 1}, "preview": text}]
 
         api._outline_cache.clear()
-        with mock.patch.object(api, "get_client", return_value={api.DB_NAME: {"documents": Col()}}):
+        with mock.patch.object(api.sumario, "get_client", return_value={api.DB_NAME: {"documents": Col()}}):
             restricted = api._get_document_outline(["publico", "restrito"])
             public = api._get_document_outline(["publico"])
         self.assertIn("TRECHO RESTRITO", restricted)
@@ -180,7 +180,7 @@ class UploadAdversarial(unittest.TestCase):
     def test_oversized_upload_gets_413_from_content_length(self):
         from fastapi.testclient import TestClient
         from backend import api
-        with mock.patch.object(api, "verify_tenant_identity"), mock.patch.object(api.telemetry, "init"):
+        with mock.patch.object(api.nucleo, "verify_tenant_identity"), mock.patch.object(api.telemetry, "init"):
             client = TestClient(api.app)
             resp = client.post("/api/documents", content=b"x",
                                headers={"content-type": "multipart/form-data; boundary=x",

@@ -434,10 +434,10 @@ _API_SCRIPT = """
 
         llm = MagicMock()
         llm.stream.return_value = [Chunk("ok")]
-        with patch.object(api, "_get_llm", return_value=llm), \\
-             patch.object(api, "_save_conversation", lambda *a: None), \\
-             patch.object(api, "get_status", return_value=(True, 1)), \\
-             patch.object(api, "_get_document_outline", return_value=""), \\
+        with patch.object(api.chat, "_get_llm", return_value=llm), \\
+             patch.object(api.conversas, "_save_conversation", lambda *a: None), \\
+             patch.object(api.estado, "get_status", return_value=(True, 1)), \\
+             patch.object(api.sumario, "_get_document_outline", return_value=""), \\
              patch.object(api.documents, "sources_for_scope", fake_scope), \\
              patch("backend.rag_graph.retrieve_context", fake_retrieve), \\
              patch("backend.rag_graph.insufficient_evidence", return_value=False):
