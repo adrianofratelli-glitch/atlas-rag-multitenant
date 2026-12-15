@@ -99,9 +99,9 @@ class ChatAccessTests(unittest.TestCase):
 
         client = TestClient(api.app)
         with mock.patch.object(api.rag_graph, "run_turn", fake_run_turn), \
-             mock.patch.object(api, "get_status", return_value=(True, 1)), \
-             mock.patch.object(api, "_get_document_outline", return_value=""), \
-             mock.patch.object(api, "_get_llm", return_value=mock.MagicMock()):
+             mock.patch.object(api.estado, "get_status", return_value=(True, 1)), \
+             mock.patch.object(api.sumario, "_get_document_outline", return_value=""), \
+             mock.patch.object(api.chat, "_get_llm", return_value=mock.MagicMock()):
             resp = client.post("/api/chat", json=body, headers=headers or {})
         return resp, seen.get("levels")
 
@@ -132,7 +132,7 @@ class ChatAccessTests(unittest.TestCase):
 class SessionAndHistoryTests(unittest.TestCase):
     def _session(self, body, password_env):
         with mock.patch.object(auth, "DEMO_PASSWORD", password_env), \
-             mock.patch.object(api, "DEMO_FAIL_DELAY_S", 0.0):
+             mock.patch.object(api.rotas_sessao, "DEMO_FAIL_DELAY_S", 0.0):
             return TestClient(api.app).post("/api/session", json=body)
 
     def test_failed_session_is_delayed_and_success_is_not(self):
@@ -182,7 +182,7 @@ class SessionAndHistoryTests(unittest.TestCase):
     def test_config_says_whether_restricted_needs_password(self):
         for pw, needs in (("", False), ("s3nha", True)):
             with self.subTest(pw=pw), mock.patch.object(auth, "DEMO_PASSWORD", pw), \
-                    mock.patch.object(api, "get_graph_status", return_value={"ready": False}):
+                    mock.patch.object(api.estado, "get_graph_status", return_value={"ready": False}):
                 cfg = TestClient(api.app).get("/api/config").json()
             self.assertTrue(cfg["auth"]["restricted_available"])
             self.assertEqual(cfg["auth"]["restricted_requires_password"], needs)
@@ -195,7 +195,7 @@ class SessionAndHistoryTests(unittest.TestCase):
     def _history(self, stored, headers=None):
         col = mock.MagicMock()
         col.find_one.return_value = stored
-        with mock.patch.object(api, "get_client", return_value={api.DB_NAME: {"conversations": col}}):
+        with mock.patch.object(api.conversas, "get_client", return_value={api.DB_NAME: {"conversations": col}}):
             resp = TestClient(api.app).get("/api/history/6f1c1d0e-0000-4000-8000-000000000001",
                                            headers=headers or {})
         return resp, col.find_one.call_args[0][0] if col.find_one.called else None
@@ -213,7 +213,7 @@ class SessionAndHistoryTests(unittest.TestCase):
     def test_conversation_is_stamped_with_tenant_and_level(self):
         col = mock.MagicMock()
         col.find_one.return_value = None
-        with mock.patch.object(api, "get_client", return_value={api.DB_NAME: {"conversations": col}}):
+        with mock.patch.object(api.conversas, "get_client", return_value={api.DB_NAME: {"conversations": col}}):
             api._save_conversation("t1", [{"role": "user", "content": "q"}], "restrito")
         flt, update = col.update_one.call_args[0]
         self.assertEqual(flt["client_id"], {"$in": [TENANT, None]})
@@ -222,7 +222,7 @@ class SessionAndHistoryTests(unittest.TestCase):
     def test_public_caller_cannot_overwrite_restricted_thread(self):
         col = mock.MagicMock()
         col.find_one.return_value = {"access_level": "restrito"}
-        with mock.patch.object(api, "get_client", return_value={api.DB_NAME: {"conversations": col}}):
+        with mock.patch.object(api.conversas, "get_client", return_value={api.DB_NAME: {"conversations": col}}):
             api._save_conversation("t1", [{"role": "user", "content": "q"}], "publico")
         col.update_one.assert_not_called()
 

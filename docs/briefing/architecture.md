@@ -14,8 +14,8 @@ Critério que define "arquitetura certa" aqui: adicionar um tenant novo = novos 
 |---|---|---|
 | Banco / busca | MongoDB Atlas (Vector Search + Atlas Search/BM25) | `backend/db.py`, `scripts/setup_db.py` |
 | Embeddings + rerank | Nativo no Atlas (`RAG_NATIVE=1`): Automated Embedding `voyage-4`, `$rankFusion`, `$rerank` `rerank-3`. Caminho clássico: VoyageAI `voyage-3` + `rerank-2` via SDK | `backend/native_retrieval.py`, `backend/agent.py`, `backend/ingest.py` |
-| Geração | Claude (`claude-sonnet-4-6`) via `langchain_anthropic.ChatAnthropic`, sempre atrás de um gateway explícito: `GROVE_BASE_URL` validado pelo `grove_client` do pacote `pov-shared`, ou `ANTHROPIC_BASE_URL` declarado; sem destino padrão implícito | `backend/llm_gateway.py`, `backend/api.py` |
-| API | FastAPI, streaming SSE | `backend/api.py` |
+| Geração | Claude (`claude-sonnet-4-6`) via `langchain_anthropic.ChatAnthropic`, sempre atrás de um gateway explícito: `GROVE_BASE_URL` validado pelo `grove_client` do pacote `pov-shared`, ou `ANTHROPIC_BASE_URL` declarado; sem destino padrão implícito | `backend/llm_gateway.py`, `backend/api/` |
+| API | FastAPI, streaming SSE | `backend/api/` |
 | Frontend | React + Vite + LeafyGreen (design system MongoDB) | `frontend/src/` |
 | Deploy | container único: nginx serve o build do frontend e faz proxy de `/api` pro uvicorn | `Dockerfile`, `docker/start.sh`, `nginx.conf` |
 
@@ -24,7 +24,7 @@ Critério que define "arquitetura certa" aqui: adicionar um tenant novo = novos 
 ```
 Usuário digita/clica pergunta na UI
   → POST /api/chat (SSE)
-  → backend/api.py resolve escopo (workspace/tenant/ACL)
+  → backend/api/chat.py resolve escopo (workspace/tenant/ACL)
   → backend/agent.py::retrieve_context(query)
        Caminho nativo (RAG_NATIVE=1), um único aggregation no Atlas:
        1. $rankFusion com dois ramos: $vectorSearch (autoEmbed voyage-4: o Atlas
@@ -78,7 +78,7 @@ As duas buscas rodam de fato em paralelo (`ThreadPoolExecutor`, uma thread para 
 |---|---|
 | `backend/agent.py` | entrada da recuperação: caminho nativo (`backend/native_retrieval.py`, uma aggregation) ou clássico (embedding → vector search + lexical search → RRF → rerank), filtro de prompt injection nos trechos recuperados. Chamado pelo nó `retrieve` de `backend/rag_graph.py`. |
 | `backend/rag_graph.py` | o turno de chat como `StateGraph` do LangGraph: `retrieve` → (`refuse` \| `generate`), checkpoint em `MongoDBSaver` (banco `rag_<CLIENT_ID>`, TTL de 30 dias) ou `MemorySaver` sem `MONGO_URI`. |
-| `backend/api.py` | app FastAPI: streaming SSE do chat, montagem manual das mensagens (não usa `ChatPromptTemplate` porque contexto/histórico podem conter `{}` literais que um template interpretaria como variável), outline cacheado, endpoints de config/status/histórico/documentos. |
+| `backend/api/` | app FastAPI: streaming SSE do chat, montagem manual das mensagens (não usa `ChatPromptTemplate` porque contexto/histórico podem conter `{}` literais que um template interpretaria como variável), outline cacheado, endpoints de config/status/histórico/documentos. |
 | `backend/documents.py` | biblioteca de documentos: valida upload, enfileira ingestão em worker único, expõe jobs, separa os dois "workspaces" (corpus base vs. uploads de demo) via TTL, protege o corpus base contra remoção. |
 | `backend/ingest.py` | loader multi-formato (PDF/DOCX/TXT/CSV/MD/HTML/JSON/XLSX/PPTX), chunking (`RecursiveCharacterTextSplitter`, 800/150), embedding em lotes com pausa de 22s (tier gratuito VoyageAI: 3 req/min). |
 | `backend/db.py` | `MongoClient` singleton (pool de conexão reusado em todo o processo) + verificação de identidade do tenant no boot. |
@@ -169,7 +169,7 @@ Comandos completos: ver o README.
 
 Bateria executada contra o cluster real e um backend vivo, com os achados:
 
-- **Vazamento de slot de concorrência** (corrigido): cada cliente que desconectava no meio do stream deixava um slot de `RAG_MAX_CONCURRENCY` preso; quatro quedas faziam a API responder 429 até reiniciar. O slot agora acompanha a thread que gera (`SlotLease` em `backend/api.py`), a geração para quando o cliente some e `tests/test_slot_lease.py` cobre a liberação única.
+- **Vazamento de slot de concorrência** (corrigido): cada cliente que desconectava no meio do stream deixava um slot de `RAG_MAX_CONCURRENCY` preso; quatro quedas faziam a API responder 429 até reiniciar. O slot agora acompanha a thread que gera (`SlotLease` em `backend/api/concorrencia.py`), a geração para quando o cliente some e `tests/test_slot_lease.py` cobre a liberação única.
 - **Fuso do TTL** (corrigido): `expires_at` saía sem fuso e a UI mostrava 26 h para um TTL de 24 h em UTC-3. `backend/documents.py::iso_utc` serializa em UTC.
 - **Passou sem mudança:** entradas hostis (operadores Mongo, `$where`, prompt injection, unicode, marcadores `{}`), validação de payload, isolamento por `client_id` e por `nivel_acesso` nos dois ramos, reranker ou modelo de embedding inválido (degrada para lexical-only), banco sem índice, gateway do LLM fora do ar (erro legível em segundos), consulta sem `VOYAGE_API_KEY`.
 - **Limitação conhecida:** o `rank: "NA"` do `scoreDetails` (ramo em que o chunk não apareceu) precisa ser ignorado; só `rank` inteiro conta como acerto daquele ramo.
@@ -178,7 +178,7 @@ Bateria executada contra o cluster real e um backend vivo, com os achados:
 
 Justificativas que não cabem nas seções acima e que explicam por que o código é como é.
 
-- **Um worker uvicorn, de propósito** (`docker/start.sh`, `--workers 1`). Jobs de ingestão, `corpus_version` e os caches de sumário/status vivem em dicts do processo (`backend/documents.py`, `backend/api.py`). Com 2+ workers e o nginx em round-robin sem sessão fixa, um job criado no worker A e consultado no worker B devolvia 404 com a ingestão em andamento (~50% das consultas). O gargalo real é a cota das APIs de embedding/LLM, não CPU. Se um dia forem necessários mais workers, esse estado precisa ir para uma coleção do próprio tenant (ex.: `_meta`/`jobs`) com TTL.
+- **Um worker uvicorn, de propósito** (`docker/start.sh`, `--workers 1`). Jobs de ingestão, `corpus_version` e os caches de sumário/status vivem em dicts do processo (`backend/documents.py`, `backend/api/`). Com 2+ workers e o nginx em round-robin sem sessão fixa, um job criado no worker A e consultado no worker B devolvia 404 com a ingestão em andamento (~50% das consultas). O gargalo real é a cota das APIs de embedding/LLM, não CPU. Se um dia forem necessários mais workers, esse estado precisa ir para uma coleção do próprio tenant (ex.: `_meta`/`jobs`) com TTL.
 - **Retry do stream só antes do primeiro token** (`backend/resilience.py::stream_with_retry`): depois do primeiro token, repetir duplicaria o que o cliente já recebeu. `with_retry()` do LangChain não serve aqui: em `.stream()` o `RunnableRetry` delega ao modelo e o retry nunca dispara (verificado; ver `docs/shared-feedback.md`).
 - **Tracing em threads:** dentro de `ThreadPoolExecutor` é preciso `contextvars.copy_context().run`, ou o span perde o pai. Os atributos carregam só metadados.
 - **Fontes deduplicadas por chunk** (`chunk_id`), não por página: corpus Markdown não tem paginação (todo chunk vem com `page: 0`) e a chave por página colapsava as oito passagens num cartão só.

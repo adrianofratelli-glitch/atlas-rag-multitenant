@@ -102,8 +102,8 @@ class TestDocumentOutlineACL(unittest.TestCase):
 
         self.api_module = api_module
         self.fake_db = _FakeDB()
-        self._orig_get_client = api_module.get_client
-        api_module.get_client = lambda: {api_module.DB_NAME: self.fake_db}
+        self._orig_get_client = api_module.sumario.get_client
+        api_module.sumario.get_client = lambda: {api_module.DB_NAME: self.fake_db}
         self._orig_cache = dict(api_module._outline_cache)
         api_module._outline_cache.clear()
         # Force a fresh corpus_version so the cache key doesn't collide with
@@ -111,7 +111,7 @@ class TestDocumentOutlineACL(unittest.TestCase):
         documents_module.corpus_version += 1
 
     def tearDown(self):
-        self.api_module.get_client = self._orig_get_client
+        self.api_module.sumario.get_client = self._orig_get_client
         self.api_module._outline_cache.clear()
         self.api_module._outline_cache.update(self._orig_cache)
 

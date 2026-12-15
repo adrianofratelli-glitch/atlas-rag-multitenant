@@ -123,7 +123,7 @@ class _Base(unittest.TestCase):
         self.col = MiniCollection(self.docs)
         db = {"documents": self.col}
         self.patches = [
-            mock.patch.object(api, "get_client", return_value={api.DB_NAME: db}),
+            mock.patch.object(api.sumario, "get_client", return_value={api.DB_NAME: db}),
             mock.patch.object(documents, "get_client", return_value={documents.DB_NAME: db}),
         ]
         for p in self.patches:
@@ -187,7 +187,7 @@ class OutlineCacheInvalidation(_Base):
         self.docs.append(_chunk("Texto que vai expirar", source=upload, page=0, expires=True))
         self.assertIn("Texto que vai expirar", api._get_document_outline(["publico"], [upload]))
         self.col.delete_many({"metadata.source": upload})
-        with mock.patch.object(api, "_OUTLINE_TTL_S", 0):
+        with mock.patch.object(api.sumario, "_OUTLINE_TTL_S", 0):
             self.assertNotIn("Texto que vai expirar", api._get_document_outline(["publico"], [upload]))
 
     def test_upload_done_bumps_version_and_clears(self):

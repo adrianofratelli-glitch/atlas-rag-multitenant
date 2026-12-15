@@ -309,7 +309,7 @@ Depois, o conjunto fundido passa por `voyage.rerank(query, documents, model="rer
 
 ### 8. `$match` + `$group` — outline por página
 
-**Onde:** `backend/api.py::_get_document_outline` (filtro em `_outline_match`).
+**Onde:** `backend/api/sumario.py::_get_document_outline` (filtro em `_outline_match`).
 
 ```python
 get_client()[DB_NAME]["documents"].aggregate([
@@ -474,11 +474,11 @@ onde cada documento tem a forma:
 
 ---
 
-## Conversas (`backend/api.py`)
+## Conversas (`backend/api/`)
 
 ### 15. `update_one` upsert — persistir turno de conversa
 
-**Onde:** `backend/api.py::_save_conversation` (linha 498; `update_one` na 509).
+**Onde:** `backend/api/conversas.py::_save_conversation` (linha 70; `update_one` na 81).
 
 ```python
 # _conversation_filter(): mesmo _id e tenant ("None" casa conversa legada sem o campo)
@@ -499,7 +499,7 @@ Desde 2026-11-12 a conversa leva o tenant e o nível sob o qual foi produzida.
 
 ### 16. `find_one` — carregar conversa
 
-**Onde:** `backend/api.py::_load_conversation` (linha 525).
+**Onde:** `backend/api/conversas.py::_load_conversation` (linha 97).
 
 ```python
 get_client()[DB_NAME]["conversations"].find_one(
@@ -534,7 +534,7 @@ col.insert_one({"_id": "tenant_identity", "client_id": client_id})
 |---|---|
 | `scripts/setup_db.py` | os 4 índices (vector_index, text_index, updated_at_ttl, uploads_ttl) |
 | `backend/agent.py` | `$vectorSearch` + `$search` (recuperação híbrida), RRF, rerank |
-| `backend/api.py` | outline (`$match`+`$group`), persistência de conversa (`update_one`/`find_one`) |
+| `backend/api/` | outline (`$match`+`$group`), persistência de conversa (`update_one`/`find_one`) |
 | `backend/documents.py` | listagem (`$group`+`$facet`), `distinct` de workspace, `count_documents`/`delete_many` de proteção |
 | `backend/ingest.py` | `count_documents` de "já indexado", `delete_many` de reset, `insert_many` dos chunks |
 | `backend/db.py` | `find_one`/`insert_one` de identidade do tenant |
