@@ -47,7 +47,7 @@ updates:
       - dependency-name: "pymongo"  # teto declarado no manifesto
         versions: [">=5"]
       - dependency-name: "pypdf"  # teto declarado no manifesto
-        versions: [">=7"]
+        versions: [">=8"]
       - dependency-name: "python-dotenv"  # teto declarado no manifesto
         versions: [">=2"]
       - dependency-name: "python-multipart"  # teto declarado no manifesto

@@ -123,5 +123,46 @@ class IsoUtcTests(unittest.TestCase):
         self.assertEqual(iso_utc(local), "2026-10-03T13:41:14+00:00")
 
 
+class PdfLoaderTests(unittest.TestCase):
+    """O leitor de PDF de verdade: uma versão nova do pypdf não pode parar de extrair nem de recusar."""
+
+    @staticmethod
+    def _pdf(text: bytes) -> bytes:
+        stream = b"BT /F1 12 Tf 72 700 Td (" + text + b") Tj ET"
+        objects = [
+            b"<</Type/Catalog/Pages 2 0 R>>",
+            b"<</Type/Pages/Kids[3 0 R]/Count 1>>",
+            b"<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>",
+            b"<</Length %d>>stream\n" % len(stream) + stream + b"\nendstream",
+            b"<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>",
+        ]
+        out, offsets = b"%PDF-1.4\n", []
+        for number, body in enumerate(objects, 1):
+            offsets.append(len(out))
+            out += b"%d 0 obj" % number + body + b"endobj\n"
+        xref = b"".join(b"%010d 00000 n \n" % o for o in offsets)
+        return (out + b"xref\n0 6\n0000000000 65535 f \n" + xref
+                + b"trailer<</Size 6/Root 1 0 R>>\nstartxref\n%d\n%%%%EOF" % len(out))
+
+    def _load(self, data: bytes):
+        import tempfile
+        from backend.ingest import get_loader
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "a.pdf")
+            with open(path, "wb") as handle:
+                handle.write(data)
+            return get_loader(path).load()
+
+    def test_extracts_text_and_page(self):
+        docs = self._load(self._pdf(b"Plano de TI"))
+        self.assertEqual([(d.page_content.strip(), d.metadata["page"]) for d in docs], [("Plano de TI", 0)])
+
+    def test_truncated_or_empty_file_is_an_error(self):
+        from pypdf.errors import PyPdfError
+        for data in (b"", self._pdf(b"x")[:200]):
+            with self.assertRaises(PyPdfError):
+                self._load(data)
+
+
 if __name__ == "__main__":
     unittest.main()

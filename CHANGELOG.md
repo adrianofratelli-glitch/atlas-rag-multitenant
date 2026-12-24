@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Segurança: `pypdf` 7.2 ou mais novo (dois alertas altos: CMap malicioso consumia memória demais). Nas 209 páginas do acervo, só mudam espaços do texto extraído; o índice existente segue válido, sem reindexar.
 - Remove código sem uso: `telemetry.enabled` e um auxiliar do benchmark. Sem mudança de comportamento.
 - Privacidade: pergunta e histórico passam por máscara de PII (`backend/privacidade.py`) na entrada do `/api/chat`, antes de LLM, embedding, rerank e da conversa salva. Antes iam crus. Sem a `pov-shared`, a máscara cobre e-mail, CPF, CNPJ e celular.
 - Eval: `eval/latency.py` mede primeiro token e total do chat pela API de verdade, uma pergunta por vez, sem gravar conversa nem checkpoint no banco da demo.
