@@ -160,4 +160,4 @@ Detalhes e exemplos mascarados em [docs/briefing/queries.md](briefing/queries.md
 - `tests/test_slot_lease.py`, `test_client_concurrency.py` — concorrência do chat e do cliente.
 - `tests/test_human_review.py` — ferramenta de rótulo humano (kappa).
 - Front: `frontend/tests/streaming.test.mjs` (parser SSE de `api.js`) e `graphLayout.test.mjs`; rodam com `node --test frontend/tests`. O `package.json` não define script `test` (não encontrado).
-- Avaliação quantitativa: `./eval/run_all.sh` (ver README, seção "Quality and governance").
+- Avaliação quantitativa: `./eval/run_all.sh` (ver README, seção "Quality and governance"). Latência do chat: `python -m eval.latency`.
