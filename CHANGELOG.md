@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Privacidade: pergunta e histórico passam por máscara de PII (`backend/privacidade.py`) na entrada do `/api/chat`, antes de LLM, embedding, rerank e da conversa salva. Antes iam crus. Sem a `pov-shared`, a máscara cobre e-mail, CPF, CNPJ e celular.
+- Eval: `eval/latency.py` mede primeiro token e total do chat pela API de verdade, uma pergunta por vez, sem gravar conversa nem checkpoint no banco da demo.
 - Clean Code: os `__init__` dos pacotes nascidos das divisões resolvem nomes pelos submódulos do próprio pacote (`self.__dict__`), não por `sys.modules`: um re-import em outro ponto (como fazem os testes) não mistura o estado de duas cópias. Sem mudança de comportamento.
 - Clean Code: `backend/api.py` (926 linhas) virou o pacote `backend/api/` com dez submódulos por área (`nucleo`, `chat`, `rotas_sessao`, `rotas_documentos`, `sumario`, `conversas`, `estado`, `concorrencia`, `escopo`, `prompts`), todos abaixo de 300 linhas. `uvicorn backend.api:app` segue igual e o OpenAPI sai idêntico byte a byte. Cada nome mora em um submódulo e os outros o leem como `modulo.NOME`; ler `api.X` resolve no dono, e trocar `api.X` (monkeypatch) falha dizendo em qual submódulo trocar, para que um teste não passe sem a troca valer. Testes passaram a trocar no dono; suíte igual (238).
 - Demo (decisão de 2026-11-13, emenda ao ADR 0001): sem `RAG_DEMO_PASSWORD`, `POST /api/session` emite o perfil restrito sem senha e a UI troca de perfil sem perguntar (`/api/config` → `auth.restricted_requires_password`). Com a variável, senha checada como antes. Risco aceito: sem senha, quem alcança a API consegue o restrito; o nível continua vindo só do token verificado, com os mesmos filtros e o isolamento entre tenants.

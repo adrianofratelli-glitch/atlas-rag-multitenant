@@ -24,6 +24,7 @@ from backend.resilience import friendly_error
 from backend.config import CLIENT_ID, CLIENT_NAME, DOCUMENT_TITLE, NATIVE_ENABLED, SYSTEM_PROMPT_EXTRA
 from backend.agent import MODEL
 from backend import documents
+from backend import privacidade
 
 from . import concorrencia, conversas, escopo, estado, nucleo, prompts, sumario
 
@@ -107,7 +108,7 @@ def api_chat(body: ChatBody, authorization: str | None = Header(default=None)):
     access_level = auth.effective_level(conversas._granted_level(authorization), body.access_level)
     levels = conversas._levels_for(access_level)
 
-    question = body.question.strip()
+    question = privacidade.mask(body.question.strip())
     if not question:
         raise HTTPException(status_code=422, detail="question must not be empty")
     if len(question) > concorrencia.MAX_QUESTION_LENGTH:
@@ -186,7 +187,7 @@ def api_chat(body: ChatBody, authorization: str | None = Header(default=None)):
             outline = sumario._get_document_outline(levels, effective_sources)
             if outline:
                 static_instructions = f"{static_instructions}\n\n{outline}"
-            history = [message.model_dump() for message in body.messages]
+            history = privacidade.mask_history([message.model_dump() for message in body.messages])
 
             # O grafo (backend/rag_graph.py) roda retrieve -> (refuse | generate) numa thread
             # própria e empurra cada evento SSE numa fila — o endpoint continua uma
