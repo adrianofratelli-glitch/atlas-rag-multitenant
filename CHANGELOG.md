@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remove código sem uso: `telemetry.enabled` e um auxiliar do benchmark. Sem mudança de comportamento.
 - Privacidade: pergunta e histórico passam por máscara de PII (`backend/privacidade.py`) na entrada do `/api/chat`, antes de LLM, embedding, rerank e da conversa salva. Antes iam crus. Sem a `pov-shared`, a máscara cobre e-mail, CPF, CNPJ e celular.
 - Eval: `eval/latency.py` mede primeiro token e total do chat pela API de verdade, uma pergunta por vez, sem gravar conversa nem checkpoint no banco da demo.
 - Clean Code: os `__init__` dos pacotes nascidos das divisões resolvem nomes pelos submódulos do próprio pacote (`self.__dict__`), não por `sys.modules`: um re-import em outro ponto (como fazem os testes) não mistura o estado de duas cópias. Sem mudança de comportamento.

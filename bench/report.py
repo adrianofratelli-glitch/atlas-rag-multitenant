@@ -55,10 +55,6 @@ def avg(rows, store, key):
     return sum(vals) / len(vals)
 
 
-def delta(a, b, fmt="{:+.2f}"):
-    return fmt.format(b - a)
-
-
 def main() -> None:
     results = json.loads((HERE / "results.json").read_text(encoding="utf-8"))
     corpus = json.loads((HERE / "corpus_stats.json").read_text(encoding="utf-8"))

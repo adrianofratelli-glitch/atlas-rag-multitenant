@@ -33,10 +33,6 @@ def init(service_name: str | None = None) -> str:
         return "off"
 
 
-def enabled() -> bool:
-    return _tracer is not None
-
-
 class _NoSpan:
     def set_attribute(self, *_a, **_k): ...
     def set_attributes(self, *_a, **_k): ...
